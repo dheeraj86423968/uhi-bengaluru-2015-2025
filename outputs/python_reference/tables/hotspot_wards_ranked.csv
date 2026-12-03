@@ -1,0 +1,30 @@
+ward_no,ward_name,LST_2015,LST_2020,LST_2025,Gi_z_2025,status,pct_built_2025,pct_veg_2025,veg_change_15_25,LSTanom_change_15_25
+29,Vidyamanyanagar,40.58,41.88,40.41,4.33,Persistent hotspot,63.57,23.18,-2.83,-0.02
+26,Hegganahalli,41.02,42.54,40.68,4.22,Persistent hotspot,83.62,8.25,-1.62,-0.2
+23,Nelagadderanahalli,40.88,41.54,40.64,3.81,Persistent hotspot,59.78,27.58,-2.08,-0.09
+27,Sunkadakatte,40.9,42.06,40.65,3.63,Persistent hotspot,87.38,4.69,-0.21,-0.12
+96,Kadugondanahalli,39.61,41.54,40.49,3.34,New hotspot (2025),80.19,11.49,-1.44,1.03
+25,Rajeshwari Nagar,40.91,41.82,40.12,3.31,Persistent hotspot,81.67,12.0,-2.53,-0.65
+75,Kushal Nagar,39.3,41.25,39.87,3.26,New hotspot (2025),92.86,4.32,-0.4,0.71
+95,Nagavara,40.38,42.88,40.82,3.01,New hotspot (2025),88.26,3.76,0.47,0.59
+30,Herohalli,39.19,41.36,39.62,2.97,Persistent hotspot,59.56,29.62,-4.23,0.57
+76,Muneshwara Nagar,40.78,41.74,40.62,2.57,Persistent hotspot,93.01,3.32,-0.53,-0.02
+97,Venkateshpura,40.43,41.78,39.95,2.55,New hotspot (2025),89.92,7.97,-0.15,-0.34
+28,Dodda Bidarakallu,40.73,42.24,40.57,2.54,Hotspot 2015 & 2025,51.29,27.14,-4.06,-0.03
+227,Begur,39.22,42.76,39.89,2.52,Persistent hotspot,49.99,32.92,-6.91,0.81
+24,Rajagopal Nagar,40.31,41.28,39.64,2.51,Persistent hotspot,72.53,19.87,-4.26,-0.54
+234,Hongasandra,39.97,41.73,40.4,2.45,New hotspot (2025),92.31,3.98,0.96,0.57
+94,Hennur,38.88,40.9,39.69,2.44,New hotspot (2025),70.56,17.46,-2.57,0.95
+137,Cottonpete,39.2,40.7,39.54,2.42,Hotspot 2015 & 2025,71.16,20.45,-1.42,0.48
+44,Veera Sindhura Lakshamana,40.12,41.58,40.13,2.31,Persistent hotspot,76.8,16.46,-1.82,0.16
+31,Doddagollarahatti,39.38,42.44,39.87,2.27,New hotspot (2025),41.16,50.28,-5.74,0.62
+45,Vijayanagara Krishnadevaraya,39.26,40.8,39.38,2.22,New hotspot (2025),57.53,38.7,-3.37,0.26
+225,Gottigere,40.76,41.9,39.81,2.19,Persistent hotspot,50.52,26.86,-5.59,-0.81
+224,Anjanapura,41.11,42.75,40.26,2.18,Persistent hotspot,43.02,36.61,0.73,-0.71
+77,Devara Jeevanahalli,41.94,42.69,40.82,2.18,Hotspot 2015 & 2025,86.18,5.48,1.97,-0.98
+81,Horamavu,39.51,40.52,39.07,2.17,New hotspot (2025),44.47,34.91,-4.33,-0.3
+98,Kacharkanahalli,38.71,40.36,39.6,2.07,New hotspot (2025),79.27,13.23,-5.62,1.02
+46,Sir M. Vishweshwaraiah,39.38,41.48,39.64,2.06,New hotspot (2025),61.17,34.94,-3.25,0.4
+167,Jagajivanaram Nagar,39.46,40.1,38.82,2.04,Hotspot 2015 & 2025,64.37,30.46,-3.71,-0.51
+226,Kalena Agrahara,40.15,42.05,39.8,1.98,Persistent hotspot,41.88,42.94,-6.93,-0.22
+35,Hemmigepura,39.58,42.6,39.56,1.98,New hotspot (2025),28.95,61.47,-3.68,0.12

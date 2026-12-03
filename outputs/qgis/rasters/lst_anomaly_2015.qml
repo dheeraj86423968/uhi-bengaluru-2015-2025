@@ -1,0 +1,7 @@
+<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
+<qgis version="4.4.0" styleCategories="AllStyleCategories">
+<pipe>
+<rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-4" classificationMax="4" nodataColor=""><rasterTransparency/><minMaxOrigin><limits>None</limits><extent>WholeRaster</extent><statAccuracy>Estimated</statAccuracy><cumulativeCutLower>0.02</cumulativeCutLower><cumulativeCutUpper>0.98</cumulativeCutUpper><stdDevFactor>2</stdDevFactor></minMaxOrigin><rastershader><colorrampshader colorRampType="INTERPOLATED" classificationMode="1" clip="0" minimumValue="-4" maximumValue="4" labelPrecision="0"><item alpha="255" value="-4.0000" label="-4" color="#2166ac"/><item alpha="255" value="-2.0000" label="-2" color="#92c5de"/><item alpha="255" value="0.0000" label="0" color="#f7f7f7"/><item alpha="255" value="2.0000" label="2" color="#f4a582"/><item alpha="255" value="4.0000" label="4" color="#b2182b"/><rampLegendSettings minimumLabel="" maximumLabel="" prefix="" suffix="" direction="0" useContinuousLegend="1" orientation="2"/></colorrampshader></rastershader></rasterrenderer>
+<brightnesscontrast brightness="0" contrast="0" gamma="1"/><huesaturation saturation="0" grayscaleMode="0" colorizeOn="0" colorizeRed="255" colorizeGreen="128" colorizeBlue="128" colorizeStrength="100" invertColors="0"/><rasterresampler maxOversampling="2"/></pipe>
+<blendMode>0</blendMode>
+</qgis>

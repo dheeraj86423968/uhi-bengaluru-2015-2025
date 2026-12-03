@@ -1,0 +1,24 @@
+# Only for scripts/python_reference (the independent pure-Python cross-check).
+# The main pipeline runs in QGIS's Python - see requirements-qgis.txt.
+# Python 3.12 - install with:  pip install -r requirements.txt
+numpy==2.5.5
+pandas==3.1.2
+rasterio==1.5.2
+geopandas==1.2.1
+pyogrio==0.13.0
+shapely==2.2.0
+pyproj==3.8.0
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+libpysal==4.15.1
+esda==2.10.0
+mgwr==2.2.1
+matplotlib==3.11.2
+pystac-client==0.9.1
+planetary-computer==1.0.0
+requests==2.34.2
+openpyxl==3.1.5
+python-pptx==1.0.2
+lxml==6.2.1
+pillow==13.0.0

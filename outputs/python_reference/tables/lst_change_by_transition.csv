@@ -1,0 +1,14 @@
+transition,area_km2,mean_anomaly_2015_C,mean_anomaly_2025_C,change_relative_to_city_C
+Water -> Vegetation,1.89,-8.41,-5.7,2.71
+Vegetation -> Bare soil,13.44,-0.4,1.29,1.69
+Vegetation -> Built-up,24.15,-0.71,0.29,1.01
+Water (stable),4.35,-7.92,-7.35,0.56
+Built-up -> Bare soil,3.16,1.11,1.19,0.09
+Vegetation (stable),246.9,-0.87,-0.84,0.03
+Built-up (stable),346.46,0.54,0.5,-0.04
+Bare soil (stable),49.98,1.84,1.57,-0.26
+Bare soil -> Built-up,4.47,1.31,0.28,-1.03
+Built-up -> Vegetation,11.72,0.67,-0.48,-1.15
+Bare soil -> Vegetation,6.09,1.39,0.14,-1.25
+Vegetation -> Water,3.46,-4.42,-6.5,-2.08
+Built-up -> Water,0.54,0.89,-5.25,-6.13

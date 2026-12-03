@@ -1,0 +1,20 @@
+check,qgis,python_reference,difference,match
+City mean LST 2015 (°C),38.82,38.82,0.0,True
+City mean LST 2020 (°C),40.56,40.56,0.0,True
+City mean LST 2025 (°C),38.68,38.68,0.0,True
+Overall accuracy 2015 (%),95.1,95.1,0.0,True
+Overall accuracy 2020 (%),95.1,95.1,0.0,True
+Overall accuracy 2025 (%),91.8,91.8,0.0,True
+"Land-cover areas, largest difference (km²)",0.010000000000047748,0.0,0.01,True
+Vegetation → built-up 2015-2025 (km²),24.15,24.15,0.0,True
+Ward mean LST 2025: correlation,1.0,1.0,0.0,True
+Ward mean LST 2025: largest difference (°C),0.0,0.0,0.0,True
+OLS R² 2015,0.619,0.619,0.0,True
+GWR R² 2015,0.825,0.825,0.0,True
+OLS R² 2020,0.766,0.766,0.0,True
+GWR R² 2020,0.877,0.877,0.0,True
+OLS R² 2025,0.806,0.806,0.0,True
+GWR R² 2025,0.9,0.9,0.0,True
+Hot-spot wards 2015 (95 %+),25.0,25.0,0.0,True
+Hot-spot wards 2020 (95 %+),34.0,34.0,0.0,True
+Hot-spot wards 2025 (95 %+),29.0,29.0,0.0,True

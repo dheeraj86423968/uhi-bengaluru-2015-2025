@@ -1,0 +1,4 @@
+year,train_points,test_points,overall_accuracy_%,kappa,F1_Built-up,F1_Vegetation,F1_Water,F1_Bare soil,n_ref_Built-up,n_ref_Vegetation,n_ref_Water,n_ref_Bare soil,agreement_with_WorldCover_all_pixels_%
+2015,3322,1424,95.1,0.93,0.922,0.999,0.987,0.925,260274,61309,246,5000,
+2020,4200,1800,95.1,0.934,0.902,1.0,0.998,0.903,307038,88995,3629,12758,74.2
+2025,3618,1551,91.8,0.888,0.871,1.0,1.0,0.845,252887,55193,669,4576,

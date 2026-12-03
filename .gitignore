@@ -1,0 +1,19 @@
+# Input and intermediate rasters (~320 MB) - recreated by scripts/01 and 02
+data/
+
+# logs and Python caches
+outputs/run_log*.txt
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# QGIS / Office temp files
+*.qgs~
+*.qgz~
+~$*.pptx
+.DS_Store
+Thumbs.db
+
+# packages for the QGIS Python (see requirements-qgis.txt)
+.qgis_pylibs/

@@ -1,0 +1,8 @@
+code,change,area_km2
+0,No change,647.69
+1,Vegetation -> Built-up,24.15
+2,Bare soil -> Built-up,4.47
+3,Built-up/Bare -> Vegetation,17.81
+4,Water lost,2.22
+5,Water gained,4.2
+6,Other change,16.6

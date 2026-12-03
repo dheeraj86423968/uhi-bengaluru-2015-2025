@@ -1,0 +1,4 @@
+cva_threshold,Built-up_change_km2,Vegetation_change_km2,Water_change_km2,Bare soil_change_km2,veg_to_built_km2
+0.15,12.81,-17.18,1.99,2.38,35.56
+0.2,13.39,-21.35,1.98,5.98,24.15
+0.25,11.09,-19.52,1.95,6.48,16.27

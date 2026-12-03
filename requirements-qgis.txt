@@ -1,0 +1,19 @@
+# Extra packages for the Python that ships with QGIS (numpy, scipy, pandas, geopandas, GDAL, matplotlib are already there).
+# Install into a project-local folder (no admin rights, nothing changed in QGIS itself):
+#   "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" -m pip install --no-deps --target .qgis_pylibs -r requirements-qgis.txt
+scikit-learn==1.9.1
+joblib==1.6.0
+cloudpickle==3.1.3
+threadpoolctl==3.8.0
+libpysal==4.15.1
+esda==2.10.0
+mgwr==2.2.1
+spglm==1.1.0
+spreg==1.9.2
+platformdirs==4.14.9
+beautifulsoup4==4.15.0
+soupsieve==4.1.4
+python-pptx==1.0.2
+xlsxwriter==3.3.5
+openpyxl==3.1.5
+et-xmlfile==2.0.0

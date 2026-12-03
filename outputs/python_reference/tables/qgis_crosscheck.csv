@@ -1,0 +1,11 @@
+check,result,expected
+Fix geometries: wards / still invalid,243 / 0,243 / 0
+"LST 2025: QGIS vs Python, pixels compared",796812,all BBMP pixels
+LST 2025: mean |difference| (deg C),0.0000,~0
+LST 2025: max |difference| (deg C),0.0000,~0
+"Ward mean LST 2025: QGIS Zonal statistics vs Python, r",1.00000,~1
+Ward mean LST 2025: mean |difference| (deg C),0.0003,~0
+"Land cover 2025 area, Built-up (km2): QGIS / Python",375.27 / 375.27,equal
+"Land cover 2025 area, Vegetation (km2): QGIS / Python",266.59 / 266.59,equal
+"Land cover 2025 area, Water (km2): QGIS / Python",8.55 / 8.55,equal
+"Land cover 2025 area, Bare soil (km2): QGIS / Python",66.72 / 66.72,equal
