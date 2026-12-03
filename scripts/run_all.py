@@ -19,3 +19,7 @@ if __name__ == "__main__":
     for step in STEPS[start - 1:]:
         print(f"\n=== {step} ===", flush=True)
         runpy.run_path(str(here / step), run_name="__main__")
+    if start <= len(STEPS):  # second version of the deck: every figure exported directly from QGIS
+        print("\n=== 12_build_presentation.py --qgis-charts ===", flush=True)
+        sys.argv = [sys.argv[0], "--qgis-charts"]
+        runpy.run_path(str(here / "12_build_presentation.py"), run_name="__main__")

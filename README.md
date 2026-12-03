@@ -8,7 +8,8 @@ vegetation and water and the growth of built-up area. **Done in QGIS 4.4.**
 
 | | |
 |---|---|
-| Presentation | [`presentation/UHI_Bengaluru_2015_2025.pptx`](presentation/UHI_Bengaluru_2015_2025.pptx) – 21 slides, speaker notes on every slide |
+| Presentation | [`presentation/UHI_Bengaluru_2015_2025.pptx`](presentation/UHI_Bengaluru_2015_2025.pptx) (+ [PDF](presentation/UHI_Bengaluru_2015_2025.pdf)) – 21 slides, speaker notes on every slide |
+| Presentation, all figures from QGIS | [`presentation/UHI_Bengaluru_2015_2025_QGIS_figures.pptx`](presentation/UHI_Bengaluru_2015_2025_QGIS_figures.pptx) (+ [PDF](presentation/UHI_Bengaluru_2015_2025_QGIS_figures.pdf)) – maps **and charts** are QGIS print layouts (Chart layout item) |
 | QGIS project | [`outputs/qgis/UHI_Bengaluru.qgz`](outputs/qgis/UHI_Bengaluru.qgz) – all layers styled + 10 print layouts (QGIS 4.4) |
 | How to show it in QGIS | [`docs/QGIS_GUIDE.md`](docs/QGIS_GUIDE.md) |
 | Viva preparation | [`docs/VIVA_NOTES.md`](docs/VIVA_NOTES.md) |
@@ -51,7 +52,7 @@ Sentinel-2 was not used: no Sentinel-2 images exist for March–April 2015 (Sent
 | Change detection | Raster calculator (change-vector filter, transition codes) · Raster layer unique values report · Raster layer statistics · Raster layer zonal statistics |
 | Ward statistics | Zonal statistics · Zonal histogram |
 | Regression, hotspots | OLS (numpy), GWR (mgwr), Getis-Ord Gi* (PySAL – the library of the *Hotspot Analysis* plugin), all in QGIS's Python |
-| Maps | 10 print layouts (map, legend, scale bar, north arrow), saved in the project and exported as PNG |
+| Maps & charts | 10 map layouts (map, legend, scale bar, north arrow) + 3 chart layouts (QGIS Chart item: bar / scatter), saved in the project and exported as PNG |
 
 ## Repository layout
 

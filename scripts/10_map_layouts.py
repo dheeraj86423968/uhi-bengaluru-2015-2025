@@ -13,6 +13,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from qgis.core import (QgsBarChartPlot, QgsLayoutItemChart, QgsLayoutItemShape, QgsLineChartPlot,  # noqa: E402
+                       QgsLineSymbol, QgsMarkerSymbol, QgsProperty, QgsSymbolLayer)
 from qgis.core import (Qgis, QgsFillSymbol, QgsLayoutExporter, QgsLayoutItemLabel, QgsLayoutItemLegend,  # noqa: E402
                        QgsLayoutItemMap, QgsLayoutItemPicture, QgsLayoutItemScaleBar, QgsLayoutPoint, QgsLayoutSize,
                        QgsLegendRenderer, QgsLegendStyle, QgsMapLayerLegendUtils, QgsNullSymbolRenderer,
@@ -315,6 +317,146 @@ def hotspot_status():
     export(lay, "fig10_hotspot_status.png")
 
 
+# ------------------------------------------------------------------ charts drawn by QGIS (Chart layout item)
+def csv_layer(name, csv_name):
+    """A result table (CSV) opened as a QGIS layer (Layer > Add Layer > Delimited Text)."""
+    found = proj.mapLayersByName(name)
+    if found:
+        return found[0]
+    uri = f"file:///{(C.TABLES / csv_name).as_posix()}?type=csv&delimiter=,&detectTypes=yes&geomType=none"
+    lyr = QgsVectorLayer(uri, name, "delimitedtext")
+    if not lyr.isValid():
+        raise RuntimeError(f"cannot open {csv_name}")
+    grp = proj.layerTreeRoot().findGroup("Layout helpers") or proj.layerTreeRoot().addGroup("Layout helpers")
+    proj.addMapLayer(lyr, False)
+    grp.addLayer(lyr).setItemVisibilityChecked(False)
+    return lyr
+
+
+def series(name, x, y, filt=None):
+    sd = QgsLayoutItemChart.SeriesDetails(name)
+    sd.setXExpression(x)
+    sd.setYExpression(y)
+    if filt:
+        sd.setFilterExpression(filt)
+    return sd
+
+
+def style_axis(axis, kind, interval=None, size=10):
+    axis.setType(kind)
+    axis.setTextFormat(fmt(size, color=INK))
+    axis.setGridMajorSymbol(QgsLineSymbol.createSimple({"color": "#e5e7eb", "width": "0.2"}))
+    axis.setGridMinorSymbol(QgsLineSymbol.createSimple({"line_style": "no"}))
+    if interval:
+        axis.setGridIntervalMajor(interval)
+        axis.setGridIntervalMinor(interval)
+        axis.setLabelInterval(interval)
+
+
+def add_chart(lay, plot, layer, series_list, x, y, w, h, sort_expr=None):
+    plot.setChartBorderSymbol(QgsFillSymbol.createSimple({"style": "no", "outline_style": "no"}))
+    plot.setChartBackgroundSymbol(QgsFillSymbol.createSimple({"style": "no", "outline_style": "no"}))
+    ch = QgsLayoutItemChart(lay)
+    lay.addLayoutItem(ch)
+    ch.setPlot(plot)
+    ch.setSourceLayer(layer)
+    ch.setSeriesList(series_list)
+    if sort_expr:
+        ch.setSortFeatures(True)
+        ch.setSortExpression(sort_expr)
+        ch.setSortAscending(True)
+    ch.setBackgroundEnabled(False)
+    ch.setFrameEnabled(False)
+    place(ch, x, y, w, h)
+    return ch
+
+
+def swatch(lay, color, x, y, label, size=11):
+    sh = QgsLayoutItemShape(lay)
+    sh.setShapeType(QgsLayoutItemShape.Shape.Rectangle)
+    sh.setSymbol(QgsFillSymbol.createSimple({"color": color, "outline_style": "no"}))
+    lay.addLayoutItem(sh)
+    place(sh, x, y, 5, 3.5)
+    add_label(lay, label, x + 7, y - 1.5, 40, 6.5, size=size, bold=False, align=Qt.AlignmentFlag.AlignLeft)
+
+
+def chart_transitions():
+    lyr = csv_layer("Table: LST change by transition", "lst_change_by_transition.csv")
+    keep = ["Vegetation -> Water", "Bare soil -> Vegetation", "Built-up -> Vegetation", "Bare soil -> Built-up",
+            "Built-up (stable)", "Vegetation (stable)", "Vegetation -> Built-up", "Vegetation -> Bare soil"]
+    val = '"change_relative_to_city_C"'
+    lay = new_layout("Chart - LST change by transition", 180, 110)
+    plot = QgsBarChartPlot.create()
+    plot.setFlipAxes(True)  # horizontal bars
+    sym = QgsFillSymbol.createSimple({"color": "#2166ac", "outline_style": "no"})
+    sym.symbolLayer(0).setDataDefinedProperty(  # warming red, cooling blue, ~0 grey
+        QgsSymbolLayer.Property.FillColor,
+        QgsProperty.fromExpression("if(coalesce(@chart_value, 0) > 0.3, '#b2182b', "
+                                   "if(coalesce(@chart_value, 0) < -0.3, '#2166ac', '#9ca3af'))"))
+    plot.setFillSymbolAt(0, sym)
+    style_axis(plot.xAxis(), Qgis.PlotAxisType.Categorical, size=11)
+    style_axis(plot.yAxis(), Qgis.PlotAxisType.Interval, 1, size=11)
+    plot.setYMinimum(-2.5)
+    plot.setYMaximum(2.0)
+    flt = '"transition" IN (' + ", ".join(f"'{k}'" for k in keep) + ")"
+    add_chart(lay, plot, lyr, [series("Change", "replace(\"transition\", '->', '→')", val, flt)],
+              2, 2, 176, 100, sort_expr=val)
+    add_label(lay, "Change in LST relative to the city mean, 2015 → 2025 (°C)", 40, 102, 138, 7, size=11, bold=False,
+              color=MUTED)
+    export(lay, "qgis_chart_lst_change_by_transition.png")
+
+
+def chart_scatter():
+    wards = L("Ward mean LST 2025")
+    import numpy as np  # noqa: PLC0415
+    vals = {k: np.array([f[f"{k}_2025"] for f in wards.getFeatures()], dtype=float) for k in ("NDVI", "NDBI", "MNDWI", "LST")}
+    lay = new_layout("Chart - indices vs LST 2025", 330, 110)
+    for i, (k, lim, step) in enumerate([("NDVI", (0.15, 0.5), 0.05), ("NDBI", (-0.16, 0.08), 0.04),
+                                        ("MNDWI", (-0.46, -0.18), 0.04)]):
+        x0 = 10 + i * 107
+        m, b = np.polyfit(vals[k], vals["LST"], 1)
+        r = np.corrcoef(vals[k], vals["LST"])[0, 1]
+        add_label(lay, f"{k}   r = {r:+.2f}".replace("-", "−"), x0, 1, 104, 8, size=15)
+        plot = QgsLineChartPlot.create()
+        plot.setLineSymbolAt(0, QgsLineSymbol.createSimple({"line_style": "no"}))      # points only
+        plot.setMarkerSymbolAt(0, QgsMarkerSymbol.createSimple({"name": "circle", "color": "107,114,128,160",
+                                                                "size": "1.3", "outline_style": "no"}))
+        plot.setLineSymbolAt(1, QgsLineSymbol.createSimple({"color": "#c2410c", "width": "0.7"}))  # fitted line
+        plot.setMarkerSymbolAt(1, QgsMarkerSymbol.createSimple({"name": "circle", "size": "0", "outline_style": "no",
+                                                                "color": "0,0,0,0"}))
+        style_axis(plot.xAxis(), Qgis.PlotAxisType.Interval, step, size=10)
+        style_axis(plot.yAxis(), Qgis.PlotAxisType.Interval, 1, size=10)
+        plot.setXMinimum(lim[0])
+        plot.setXMaximum(lim[1])
+        plot.setYMinimum(35.5)
+        plot.setYMaximum(41.5)
+        add_chart(lay, plot, wards, [series("wards", f'"{k}_2025"', '"LST_2025"'),
+                                     series("fit", f'"{k}_2025"', f'{m:.6f} * "{k}_2025" + {b:.6f}')],
+                  x0, 10, 102, 88, sort_expr=f'"{k}_2025"')
+        add_label(lay, f"Ward mean {k} (2025)", x0 + 10, 99, 94, 7, size=12, bold=False, color=MUTED)
+    lab = add_label(lay, "Ward mean LST 2025 (°C)", -39, 51, 84, 6, size=11, bold=False, color=MUTED)
+    lab.setItemRotation(-90)
+    export(lay, "qgis_chart_scatter_indices_vs_lst_2025.png")
+
+
+def chart_r2():
+    lyr = csv_layer("Table: OLS vs GWR", "regression_ols_vs_gwr.csv")
+    lay = new_layout("Chart - R2 OLS vs GWR", 90, 82)
+    plot = QgsBarChartPlot.create()
+    plot.setFillSymbolAt(0, QgsFillSymbol.createSimple({"color": "#9ca3af", "outline_style": "no"}))
+    plot.setFillSymbolAt(1, QgsFillSymbol.createSimple({"color": "#c2410c", "outline_style": "no"}))
+    style_axis(plot.xAxis(), Qgis.PlotAxisType.Categorical, size=11)
+    style_axis(plot.yAxis(), Qgis.PlotAxisType.Interval, 0.2, size=10)
+    plot.setYMinimum(0)
+    plot.setYMaximum(1)
+    add_chart(lay, plot, lyr, [series("OLS (global)", 'to_string("year")', '"OLS_R2"'),
+                               series("GWR (local)", 'to_string("year")', '"GWR_R2"')], 1, 1, 88, 68,
+              sort_expr='"year"')
+    swatch(lay, "#9ca3af", 12, 74, "OLS (global)")
+    swatch(lay, "#c2410c", 50, 74, "GWR (local)")
+    export(lay, "qgis_chart_r2_ols_vs_gwr.png")
+
+
 # ------------------------------------------------------------------ charts (matplotlib)
 def charts():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12, "savefig.facecolor": "white"})
@@ -373,6 +515,9 @@ def main():
     gwr()
     gistar(hot)
     hotspot_status()
+    chart_transitions()
+    chart_scatter()
+    chart_r2()
     charts()
     print("project saved with layouts:", proj.write(str(QGZ)), "-", len(proj.layoutManager().layouts()), "layouts")
 

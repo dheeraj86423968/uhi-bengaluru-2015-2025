@@ -19,7 +19,12 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
-OUT = C.ROOT / "presentation" / "UHI_Bengaluru_2015_2025.pptx"
+import sys  # noqa: E402
+
+# --qgis-charts: every figure (maps AND charts) is an image exported directly from a QGIS print layout
+QGIS_CHARTS = "--qgis-charts" in sys.argv
+OUT = C.ROOT / "presentation" / ("UHI_Bengaluru_2015_2025_QGIS_figures.pptx" if QGIS_CHARTS
+                                 else "UHI_Bengaluru_2015_2025.pptx")
 OUT.parent.mkdir(exist_ok=True)
 
 # ---------------------------------------------------------------- design tokens
@@ -431,49 +436,53 @@ order = ["Vegetation -> Water", "Bare soil -> Vegetation", "Built-up -> Vegetati
 cd = CategoryChartData()
 cd.categories = [o.replace("->", "→") for o in order]
 cd.add_series("Change relative to city mean (°C)", [float(eff.loc[o, "change_relative_to_city_C"]) for o in order])
-text(s, "Change in LST relative to the city mean, 2015 → 2025 (°C)", 0.6, 1.5, 6.9, 0.35, size=14, bold=True)
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.5), Inches(1.85), Inches(7.0), Inches(4.25), cd)
-gf.name = "Chart LST change by transition"
-ch = gf.chart
-ch.has_title = False
-ch.has_legend = False
-ch.font.name = FONT
-plot = ch.plots[0]
-plot.gap_width = 55
-plot.series[0].invert_if_negative = False  # otherwise PowerPoint draws negative bars white
-dl = plot.series[0].data_labels  # series-level labels (per-point overrides below live in the same block)
-dl.show_value = True
-dl.number_format = '+0.0" °C";"−"0.0" °C";0.0" °C"'
-dl.number_format_is_linked = False
-dl.position = XL_LABEL_POSITION.OUTSIDE_END
-dl.font.size = Pt(12)
-dl.font.color.rgb = rgb(INK)
-for i, o in enumerate(order):
-    v = float(eff.loc[o, "change_relative_to_city_C"])
-    pt = plot.series[0].points[i]
-    pt.format.fill.solid()
-    pt.format.fill.fore_color.rgb = rgb(HOT if v > 0.3 else COOL if v < -0.3 else "9CA3AF")
-    if abs(v) < 0.3:  # stable classes: show "≈ 0 °C" instead of +0.0 / −0.0
-        tfl = pt.data_label.text_frame
-        tfl.text = "≈ 0 °C"
-        tfl.paragraphs[0].runs[0].font.size = Pt(12)
-        tfl.paragraphs[0].runs[0].font.color.rgb = rgb(INK)
-        pt.data_label.position = XL_LABEL_POSITION.OUTSIDE_END
-for dpt in plot.series[0]._element.findall(qn("c:dPt")):  # PowerPoint inverts coloured negative points
-    inv = etree.Element(qn("c:invertIfNegative"))           # unless each point says otherwise
-    inv.set("val", "0")
-    dpt.insert(1, inv)  # schema order: idx, invertIfNegative, ...
-ca, va = ch.category_axis, ch.value_axis
-ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
-style_axis_text(ca, 12, INK)
-ca.format.line.color.rgb = rgb("D1D5DB")
-va.minimum_scale, va.maximum_scale = -2.8, 2.8
-va.has_major_gridlines = True
-va.major_gridlines.format.line.color.rgb = rgb("E5E7EB")
-va.format.line.fill.background()
-style_axis_text(va, 11)
-va.tick_labels.number_format = '0;"−"0'
-va.tick_labels.number_format_is_linked = False
+if QGIS_CHARTS:  # bar chart drawn by QGIS (Chart layout item)
+    picture(s, MAP("qgis_chart_lst_change_by_transition.png"), 0.45, 1.5, w=7.3,
+            alt="QGIS bar chart of LST change relative to the city mean by land-cover transition")
+else:
+    text(s, "Change in LST relative to the city mean, 2015 → 2025 (°C)", 0.6, 1.5, 6.9, 0.35, size=14, bold=True)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.5), Inches(1.85), Inches(7.0), Inches(4.25), cd)
+    gf.name = "Chart LST change by transition"
+    ch = gf.chart
+    ch.has_title = False
+    ch.has_legend = False
+    ch.font.name = FONT
+    plot = ch.plots[0]
+    plot.gap_width = 55
+    plot.series[0].invert_if_negative = False  # otherwise PowerPoint draws negative bars white
+    dl = plot.series[0].data_labels  # series-level labels (per-point overrides below live in the same block)
+    dl.show_value = True
+    dl.number_format = '+0.0" °C";"−"0.0" °C";0.0" °C"'
+    dl.number_format_is_linked = False
+    dl.position = XL_LABEL_POSITION.OUTSIDE_END
+    dl.font.size = Pt(12)
+    dl.font.color.rgb = rgb(INK)
+    for i, o in enumerate(order):
+        v = float(eff.loc[o, "change_relative_to_city_C"])
+        pt = plot.series[0].points[i]
+        pt.format.fill.solid()
+        pt.format.fill.fore_color.rgb = rgb(HOT if v > 0.3 else COOL if v < -0.3 else "9CA3AF")
+        if abs(v) < 0.3:  # stable classes: show "≈ 0 °C" instead of +0.0 / −0.0
+            tfl = pt.data_label.text_frame
+            tfl.text = "≈ 0 °C"
+            tfl.paragraphs[0].runs[0].font.size = Pt(12)
+            tfl.paragraphs[0].runs[0].font.color.rgb = rgb(INK)
+            pt.data_label.position = XL_LABEL_POSITION.OUTSIDE_END
+    for dpt in plot.series[0]._element.findall(qn("c:dPt")):  # PowerPoint inverts coloured negative points
+        inv = etree.Element(qn("c:invertIfNegative"))           # unless each point says otherwise
+        inv.set("val", "0")
+        dpt.insert(1, inv)  # schema order: idx, invertIfNegative, ...
+    ca, va = ch.category_axis, ch.value_axis
+    ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    style_axis_text(ca, 12, INK)
+    ca.format.line.color.rgb = rgb("D1D5DB")
+    va.minimum_scale, va.maximum_scale = -2.8, 2.8
+    va.has_major_gridlines = True
+    va.major_gridlines.format.line.color.rgb = rgb("E5E7EB")
+    va.format.line.fill.background()
+    style_axis_text(va, 11)
+    va.tick_labels.number_format = '0;"−"0'
+    va.tick_labels.number_format_is_linked = False
 pic, pw, ph = picture(s, MAP("fig06_ward_warming_2015_2025.png"), 8.1, 1.45, h=4.7,
                       alt="Ward map of change in LST relative to the city mean, 2015 to 2025")
 box(s, 0.6, 6.3, 12.15, 0.68, fill=WARM, name="Takeaway")
@@ -493,7 +502,8 @@ s = new_slide(notes=(
     "so the regression uses those two. The model explains 81 percent of the variation in 2025, but its errors are "
     "still clustered in space (Moran's I 0.36) – a sign that a single city-wide equation is not enough."))
 header(s, "Phase 3 · Regression", "What Explains Ward Temperature? (OLS)")
-pic, pw, ph = picture(s, MAP("fig07_scatter_indices_vs_lst_2025.png"), 0.85, 1.45, w=11.6,
+pic, pw, ph = picture(s, MAP("qgis_chart_scatter_indices_vs_lst_2025.png" if QGIS_CHARTS
+                              else "fig07_scatter_indices_vs_lst_2025.png"), 0.85, 1.45, w=11.6,
                       alt="Scatter plots of ward mean LST against NDVI, NDBI and MNDWI for 2025")
 cy = 1.45 + ph + 0.2
 chh = 7.0 - cy
@@ -522,34 +532,37 @@ cd.categories = [str(y) for y in C.YEARS]
 cd.add_series("OLS (global)", [float(reg.loc[y, "OLS_R2"]) for y in C.YEARS])
 cd.add_series("GWR (local)", [float(reg.loc[y, "GWR_R2"]) for y in C.YEARS])
 text(s, "R² by year", 9.45, 1.5, 3.3, 0.35, size=14, bold=True)
-gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(9.35), Inches(1.85), Inches(3.45), Inches(3.0), cd)
-gf.name = "Chart R2 OLS vs GWR"
-ch = gf.chart
-ch.has_title = False
-ch.font.name = FONT
-ch.has_legend = True
-ch.legend.position = XL_LEGEND_POSITION.BOTTOM
-ch.legend.include_in_layout = False
-ch.legend.font.size = Pt(12)
-ch.legend.font.color.rgb = rgb(INK)
-plot = ch.plots[0]
-plot.gap_width = 60
-plot.overlap = -10
-plot.has_data_labels = True
-plot.data_labels.number_format = "0.00"
-plot.data_labels.number_format_is_linked = False
-plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
-plot.data_labels.font.size = Pt(11)
-plot.data_labels.font.color.rgb = rgb(INK)
-for ser, col in zip(plot.series, ("9CA3AF", HEAT)):
-    ser.format.fill.solid()
-    ser.format.fill.fore_color.rgb = rgb(col)
-va = ch.value_axis
-va.minimum_scale, va.maximum_scale = 0, 1.1
-va.visible = False
-va.has_major_gridlines = False
-style_axis_text(ch.category_axis, 12, INK)
-ch.category_axis.format.line.color.rgb = rgb("D1D5DB")
+if QGIS_CHARTS:  # grouped bar chart drawn by QGIS
+    picture(s, MAP("qgis_chart_r2_ols_vs_gwr.png"), 9.35, 1.85, w=3.45, alt="QGIS bar chart of R2, OLS vs GWR")
+else:
+    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(9.35), Inches(1.85), Inches(3.45), Inches(3.0), cd)
+    gf.name = "Chart R2 OLS vs GWR"
+    ch = gf.chart
+    ch.has_title = False
+    ch.font.name = FONT
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(12)
+    ch.legend.font.color.rgb = rgb(INK)
+    plot = ch.plots[0]
+    plot.gap_width = 60
+    plot.overlap = -10
+    plot.has_data_labels = True
+    plot.data_labels.number_format = "0.00"
+    plot.data_labels.number_format_is_linked = False
+    plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+    plot.data_labels.font.size = Pt(11)
+    plot.data_labels.font.color.rgb = rgb(INK)
+    for ser, col in zip(plot.series, ("9CA3AF", HEAT)):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = rgb(col)
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale = 0, 1.1
+    va.visible = False
+    va.has_major_gridlines = False
+    style_axis_text(ch.category_axis, 12, INK)
+    ch.category_axis.format.line.color.rgb = rgb("D1D5DB")
 cy = 5.2
 chh = 7.0 - cy
 card(s, 0.6, cy, 3.9, chh, "Better fit",
