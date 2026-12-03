@@ -440,6 +440,7 @@ ch.has_legend = False
 ch.font.name = FONT
 plot = ch.plots[0]
 plot.gap_width = 55
+plot.series[0].invert_if_negative = False  # otherwise PowerPoint draws negative bars white
 dl = plot.series[0].data_labels  # series-level labels (per-point overrides below live in the same block)
 dl.show_value = True
 dl.number_format = '+0.0" °C";"−"0.0" °C";0.0" °C"'
@@ -458,6 +459,10 @@ for i, o in enumerate(order):
         tfl.paragraphs[0].runs[0].font.size = Pt(12)
         tfl.paragraphs[0].runs[0].font.color.rgb = rgb(INK)
         pt.data_label.position = XL_LABEL_POSITION.OUTSIDE_END
+for dpt in plot.series[0]._element.findall(qn("c:dPt")):  # PowerPoint inverts coloured negative points
+    inv = etree.Element(qn("c:invertIfNegative"))           # unless each point says otherwise
+    inv.set("val", "0")
+    dpt.insert(1, inv)  # schema order: idx, invertIfNegative, ...
 ca, va = ch.category_axis, ch.value_axis
 ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
 style_axis_text(ca, 12, INK)
